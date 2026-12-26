@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конвертер PDF → PNG</title>
+<link rel="stylesheet" href="styles/style.css">
+</head>
+<body>
+<main class="app">
+
+  <header class="app-header">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M12 12v6"/></svg>
+    </div>
+    <h1>Конвертер PDF → PNG</h1>
+  </header>
+
+  <!-- Зона выбора файлов -->
+  <section class="card dropzone" id="dropZone" tabindex="0" role="button" aria-label="Выбрать PDF-файлы">
+    <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <p class="dz-title">Перетащите PDF-файлы сюда</p>
+    <p class="dz-sub">или нажмите, чтобы выбрать на диске</p>
+  </section>
+
+  <!-- Список выбранных файлов -->
+  <section class="card file-card" id="fileCard" hidden>
+    <div class="card-title">Файлы<span id="fileCount"></span></div>
+    <ul class="file-list" id="fileList"></ul>
+  </section>
+
+  <!-- Настройка качества -->
+  <section class="quality">
+    <div class="quality-label" id="qualityLabel">Качество</div>
+    <div class="pills" role="radiogroup" aria-labelledby="qualityLabel">
+      <label class="pill"><input type="radio" name="quality" value="1"><span>72 DPI</span></label>
+      <label class="pill"><input type="radio" name="quality" value="1.5"><span>108 DPI</span></label>
+      <label class="pill"><input type="radio" name="quality" value="2" checked><span>144 DPI</span></label>
+      <label class="pill"><input type="radio" name="quality" value="3"><span>216 DPI</span></label>
+      <label class="pill"><input type="radio" name="quality" value="4"><span>288 DPI</span></label>
+    </div>
+  </section>
+
+  <!-- Конвертация -->
+  <button class="convert-btn" id="convertBtn" type="button" disabled>
+    <span class="btn-label">Конвертировать</span>
+  </button>
+  <div class="progress" id="progress" hidden><div class="bar" id="progressBar"></div></div>
+  <p class="status" id="status" aria-live="polite"></p>
+
+  <!-- Результаты -->
+  <section class="results" id="results" aria-live="polite"></section>
+
+</main>
+<script src="libs/pdf.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

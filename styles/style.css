@@ -1,0 +1,426 @@
+/* =========================================================
+   Конвертер PDF → PNG — оформление
+   Светлая тема, единая сетка отступов, плавные переходы.
+   ========================================================= */
+
+/* --- Токены дизайна --- */
+:root {
+  --bg: #f3f5fa;
+  --card: #ffffff;
+  --border: #e2e7f0;
+  --text: #1b2437;
+  --muted: #68738a;
+  --accent: #4c6ef5;
+  --accent-hover: #3b5bdb;
+  --accent-soft: #edf2ff;
+  --success: #2f9e44;
+  --success-soft: #ebfbee;
+  --danger: #e03131;
+  --danger-soft: #fff0f0;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgba(23, 32, 64, 0.05), 0 6px 20px rgba(23, 32, 64, 0.06);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 40px 16px 64px;
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* --- Шапка --- */
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 24px;
+}
+
+.logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow);
+  flex-shrink: 0;
+}
+
+.logo svg { width: 22px; height: 22px; }
+
+h1 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+/* --- Общие карточки --- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* --- Зона выбора файлов (drag & drop) --- */
+.dropzone {
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px dashed #c8d2e4;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.dropzone:hover,
+.dropzone.hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dropzone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone svg {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+}
+
+.dz-title {
+  margin: 10px 0 3px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dz-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* --- Список выбранных файлов --- */
+.file-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+}
+
+.card-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fbfcfe;
+}
+
+.file-icon {
+  display: flex;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.file-icon svg { width: 18px; height: 18px; }
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-size {
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* --- Кнопки-иконки (удаление файла, сохранение PNG) --- */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.icon-btn svg { width: 16px; height: 16px; }
+
+.file-row .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+.page-row .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+/* --- Настройка качества (сегментные переключатели) --- */
+.quality { margin-top: 22px; }
+
+.quality-label {
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pill span {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.pill:hover span { border-color: #b7c2d9; }
+
+.pill input:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.pill input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Главная кнопка и прогресс --- */
+.convert-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(76, 110, 245, 0.3);
+  transition: background 0.15s, opacity 0.15s, box-shadow 0.15s;
+}
+
+.convert-btn:hover:not(:disabled) { background: var(--accent-hover); }
+
+.convert-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  box-shadow: none;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress {
+  height: 5px;
+  margin-top: 12px;
+  border-radius: 3px;
+  background: #dde3ef;
+  overflow: hidden;
+}
+
+.progress .bar {
+  height: 100%;
+  width: 0;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.25s;
+}
+
+.status {
+  margin: 9px 0 0;
+  min-height: 17px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* --- Результаты конвертации --- */
+.results {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.result-group { overflow: hidden; }
+
+.rg-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.rg-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rg-icon svg { width: 13px; height: 13px; }
+
+.rg-icon.pending { background: var(--accent-soft); }
+
+.rg-icon.pending::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.35; transform: scale(0.75); }
+}
+
+.rg-icon.done  { background: var(--success-soft); color: var(--success); }
+.rg-icon.error { background: var(--danger-soft);  color: var(--danger); }
+
+.rg-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rg-meta {
+  font-size: 12px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.ghost-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.ghost-btn:hover { background: var(--accent-soft); border-color: #c3d0f7; }
+
+.page-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.page-row + .page-row { border-top: 1px solid var(--border); }
+
+.thumb {
+  height: 52px;
+  width: auto;
+  max-width: 72px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.page-meta { flex: 1; min-width: 0; }
+
+.page-name {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rg-error {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--danger);
+  background: var(--danger-soft);
+}
